@@ -54,6 +54,7 @@ async function submit() {
             <el-option label="空白本体（不使用模板）" value="" />
             <el-option label="支付收入与利润分析" value="payment_profit_analysis" />
             <el-option label="营销增长本体" value="marketing_campaign" />
+            <el-option label="企业全域营销本体" value="marketing_enterprise" />
           </el-select>
         </el-form-item>
         <div class="form-grid">
