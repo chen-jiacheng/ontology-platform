@@ -1,0 +1,737 @@
+openapi: 3.1.0
+info:
+  title: Ontology Intelligence Platform API
+  version: 0.1.0
+  description: Phase-one contract for ontology modeling, publication, semantic query, and analysis tools.
+servers:
+  - url: /api/v1
+security:
+  - internalUser: []
+    internalRole: []
+tags:
+  - name: Ontologies
+  - name: Drafts
+  - name: Publication
+  - name: SemanticQuery
+  - name: Intelligence
+  - name: Analysis
+  - name: Mapping
+  - name: Governance
+paths:
+  /ontologies:
+    get:
+      tags: [Ontologies]
+      operationId: listOntologies
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: keyword
+          in: query
+          schema: {type: string, maxLength: 128}
+        - name: domainCode
+          in: query
+          schema: {type: string}
+        - name: status
+          in: query
+          schema: {$ref: '#/components/schemas/OntologyStatus'}
+      responses:
+        '200':
+          description: Ontology page visible to the current internal user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OntologyPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      tags: [Ontologies]
+      operationId: createOntology
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOntologyRequest'
+      responses:
+        '201':
+          description: Ontology and initial draft created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OntologyDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ontologies/{ontologyId}:
+    get:
+      tags: [Ontologies]
+      operationId: getOntology
+      parameters:
+        - $ref: '#/components/parameters/OntologyId'
+      responses:
+        '200':
+          description: Ontology detail.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OntologyDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ontologies/{ontologyId}/draft:
+    get:
+      tags: [Drafts]
+      operationId: getOntologyDraft
+      parameters:
+        - $ref: '#/components/parameters/OntologyId'
+      responses:
+        '200':
+          description: Editable draft or read-only representation based on permission and lock.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OntologyDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+    patch:
+      tags: [Drafts]
+      operationId: applyDraftCommands
+      parameters:
+        - $ref: '#/components/parameters/OntologyId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplyDraftCommandsRequest'
+      responses:
+        '200':
+          description: Commands applied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DraftRevision'
+        '409':
+          $ref: '#/components/responses/RevisionConflict'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ontologies/{ontologyId}/draft/validate:
+    post:
+      tags: [Drafts]
+      operationId: validateOntologyDraft
+      parameters:
+        - $ref: '#/components/parameters/OntologyId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [revision, scopes]
+              properties:
+                revision: {type: integer, format: int64, minimum: 0}
+                scopes:
+                  type: array
+                  minItems: 1
+                  uniqueItems: true
+                  items:
+                    enum: [STRUCTURE, MAPPING, METRIC, DATA_SAMPLE, SECURITY]
+      responses:
+        '200':
+          description: Validation report.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationReport'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ontologies/{ontologyId}/reviews:
+    post:
+      tags: [Publication]
+      operationId: submitPublicationReview
+      parameters:
+        - $ref: '#/components/parameters/OntologyId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitReviewRequest'
+      responses:
+        '202':
+          description: Frozen candidate submitted for review.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicationRecord'
+        default:
+          $ref: '#/components/responses/Problem'
+  /publication-records/{recordId}/decision:
+    post:
+      tags: [Publication]
+      operationId: decidePublication
+      parameters:
+        - name: recordId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Id'}
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: {enum: [APPROVE, REJECT]}
+                comment: {type: string, maxLength: 2000}
+      responses:
+        '200':
+          description: Review decision and published version when approved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicationRecord'
+        default:
+          $ref: '#/components/responses/Problem'
+  /semantic-queries/plan:
+    post:
+      tags: [SemanticQuery]
+      operationId: planSemanticQuery
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SemanticQuery'
+      responses:
+        '200':
+          description: Validated, permission-bound query plan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueryPlan'
+        '422':
+          $ref: '#/components/responses/SemanticProblem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /semantic-queries/execute:
+    post:
+      tags: [SemanticQuery]
+      operationId: executeSemanticQuery
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [planId]
+              properties:
+                planId: {$ref: '#/components/schemas/Id'}
+                confirmed: {type: boolean, default: false}
+      responses:
+        '200':
+          description: Query result or asynchronous task reference.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueryExecutionResult'
+        default:
+          $ref: '#/components/responses/Problem'
+  /qa/sessions:
+    post:
+      tags: [Intelligence]
+      operationId: createQaSession
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ontologyCode]
+              properties:
+                ontologyCode: {type: string}
+                ontologyVersion: {type: string, description: Omit to bind the current published version.}
+      responses:
+        '201':
+          description: Session fixed to an ontology version.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QaSession'
+        default:
+          $ref: '#/components/responses/Problem'
+  /qa/sessions/{sessionId}/messages:
+    post:
+      tags: [Intelligence]
+      operationId: postQaMessage
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Id'}
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QaMessageRequest'
+      responses:
+        '200':
+          description: Clarification, answer, or async task response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QaMessageResponse'
+        default:
+          $ref: '#/components/responses/Problem'
+  /analysis-tasks:
+    post:
+      tags: [Analysis]
+      operationId: createAnalysisTask
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAnalysisTaskRequest'
+      responses:
+        '202':
+          description: Analysis task accepted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisTask'
+        default:
+          $ref: '#/components/responses/Problem'
+  /analysis-tasks/{taskId}:
+    get:
+      tags: [Analysis]
+      operationId: getAnalysisTask
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Id'}
+      responses:
+        '200':
+          description: Task status and result when complete.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisTask'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ontologies/{ontologyId}/versions:
+    get:
+      tags: [Publication]
+      operationId: listOntologyVersions
+      parameters: [{$ref: '#/components/parameters/OntologyId'}]
+      responses:
+        '200': {description: Immutable published version history.}
+  /ontologies/{ontologyId}/versions/diff:
+    get:
+      tags: [Publication]
+      operationId: diffOntologyVersions
+      parameters:
+        - $ref: '#/components/parameters/OntologyId'
+        - {name: from, in: query, required: true, schema: {type: string}}
+        - {name: to, in: query, required: true, schema: {type: string}}
+      responses:
+        '200': {description: Semantic element changes between two published versions.}
+  /data-sources:
+    get:
+      tags: [Mapping]
+      operationId: listDataSources
+      responses:
+        '200': {description: Logical data sources without physical credentials.}
+  /data-sources/{sourceId}/metadata:
+    get:
+      tags: [Mapping]
+      operationId: getDataSourceMetadata
+      parameters: [{name: sourceId, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}]
+      responses:
+        '200': {description: Synchronized table and field metadata.}
+  /ontologies/{ontologyId}/draft/mappings:
+    get:
+      tags: [Mapping]
+      operationId: listDraftMappings
+      parameters: [{$ref: '#/components/parameters/OntologyId'}]
+      responses:
+        '200': {description: Draft semantic-to-physical mappings.}
+    post:
+      tags: [Mapping]
+      operationId: saveDraftMapping
+      parameters: [{$ref: '#/components/parameters/OntologyId'}]
+      responses:
+        '200': {description: Validated draft mapping.}
+  /analysis/attribution:
+    post:
+      tags: [Analysis]
+      operationId: runProfitAttribution
+      responses:
+        '200': {description: Deterministic actual-versus-budget profit bridge.}
+  /analysis/forecast:
+    post:
+      tags: [Analysis]
+      operationId: runBudgetForecast
+      responses:
+        '200': {description: Forecast points, interval, backtest score, and advice.}
+  /analysis/scenario:
+    post:
+      tags: [Analysis]
+      operationId: runBudgetScenario
+      responses:
+        '200': {description: Deterministic scenario impact.}
+  /governance/audit-logs:
+    get:
+      tags: [Governance]
+      operationId: listAuditLogs
+      responses:
+        '200': {description: Latest internal API audit events.}
+  /governance/access-policies:
+    get:
+      tags: [Governance]
+      operationId: listAccessPolicies
+      responses:
+        '200': {description: Active role operation policies and scopes.}
+components:
+  securitySchemes:
+    internalUser:
+      type: apiKey
+      in: header
+      name: X-User-Id
+      description: Trusted identity propagated by the internal SSO gateway.
+    internalRole:
+      type: apiKey
+      in: header
+      name: X-Role
+      description: Trusted role propagated by the internal SSO gateway.
+  parameters:
+    OntologyId:
+      name: ontologyId
+      in: path
+      required: true
+      schema: {$ref: '#/components/schemas/Id'}
+    Page:
+      name: page
+      in: query
+      schema: {type: integer, minimum: 1, default: 1}
+    PageSize:
+      name: pageSize
+      in: query
+      schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: {type: string, minLength: 8, maxLength: 128}
+  responses:
+    Problem:
+      description: RFC 9457-style problem response.
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    RevisionConflict:
+      description: Draft revision is stale.
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    SemanticProblem:
+      description: Semantic query is invalid or ambiguous.
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/SemanticProblem'}
+  schemas:
+    Id:
+      type: string
+      pattern: '^[0-9A-HJKMNP-TV-Z]{26}$'
+      description: ULID string.
+    OntologyStatus:
+      type: string
+      enum: [ACTIVE, DEPRECATED]
+    DraftStatus:
+      type: string
+      enum: [DRAFT, VALIDATING, IN_REVIEW, REJECTED]
+    OntologySummary:
+      type: object
+      required: [id, code, name, domainCode, status, updatedAt]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        code: {type: string}
+        name: {type: string}
+        domainCode: {type: string}
+        status: {$ref: '#/components/schemas/OntologyStatus'}
+        currentVersion: {type: [string, 'null']}
+        ownerUserId: {type: string}
+        updatedAt: {type: string, format: date-time}
+    OntologyPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/OntologySummary'}
+        page: {type: integer}
+        pageSize: {type: integer}
+        total: {type: integer, format: int64}
+    OntologyDetail:
+      allOf:
+        - $ref: '#/components/schemas/OntologySummary'
+        - type: object
+          properties:
+            description: {type: string}
+            ownerOrgId: {type: string}
+            draft:
+              anyOf:
+                - $ref: '#/components/schemas/DraftRevision'
+                - type: 'null'
+    CreateOntologyRequest:
+      type: object
+      required: [code, name, domainCode, ownerOrgId, ownerUserId, templateCode]
+      properties:
+        code: {type: string, pattern: '^[a-z][a-z0-9_]{2,127}$'}
+        name: {type: string, minLength: 1, maxLength: 255}
+        domainCode: {type: string, maxLength: 64}
+        description: {type: string, maxLength: 4000}
+        ownerOrgId: {type: string}
+        ownerUserId: {type: string}
+        templateCode: {type: string, example: payment_profit_analysis}
+    DraftRevision:
+      type: object
+      required: [draftId, status, revision, updatedAt]
+      properties:
+        draftId: {$ref: '#/components/schemas/Id'}
+        status: {$ref: '#/components/schemas/DraftStatus'}
+        revision: {type: integer, format: int64}
+        updatedAt: {type: string, format: date-time}
+    OntologyDraft:
+      allOf:
+        - $ref: '#/components/schemas/DraftRevision'
+        - type: object
+          required: [objects, relations, metrics, canvas]
+          properties:
+            lock:
+              type: object
+              properties:
+                editable: {type: boolean}
+                holder: {type: [string, 'null']}
+                expiresAt: {type: [string, 'null'], format: date-time}
+            objects: {type: array, items: {type: object}}
+            relations: {type: array, items: {type: object}}
+            metrics: {type: array, items: {type: object}}
+            canvas: {type: object}
+    DraftCommand:
+      type: object
+      required: [commandId, type, payload]
+      properties:
+        commandId: {$ref: '#/components/schemas/Id'}
+        type:
+          enum:
+            - ADD_OBJECT
+            - UPDATE_OBJECT
+            - REMOVE_OBJECT
+            - ADD_PROPERTY
+            - UPDATE_PROPERTY
+            - REMOVE_PROPERTY
+            - ADD_RELATION
+            - UPDATE_RELATION
+            - REMOVE_RELATION
+            - UPSERT_METRIC
+            - REMOVE_METRIC
+            - UPSERT_MAPPING
+            - UPDATE_CANVAS
+        payload: {type: object}
+    ApplyDraftCommandsRequest:
+      type: object
+      required: [revision, commands]
+      properties:
+        revision: {type: integer, format: int64, minimum: 0}
+        commands:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: {$ref: '#/components/schemas/DraftCommand'}
+    ValidationIssue:
+      type: object
+      required: [code, severity, message]
+      properties:
+        code: {type: string}
+        severity: {enum: [ERROR, WARNING, SUGGESTION]}
+        message: {type: string}
+        elementId: {type: [string, 'null']}
+        location: {type: [string, 'null']}
+        remediation: {type: [string, 'null']}
+    ValidationReport:
+      type: object
+      required: [valid, candidateHash, issues]
+      properties:
+        valid: {type: boolean}
+        candidateHash: {type: string}
+        issues:
+          type: array
+          items: {$ref: '#/components/schemas/ValidationIssue'}
+    SubmitReviewRequest:
+      type: object
+      required: [revision, candidateHash, requestedVersion, comment]
+      properties:
+        revision: {type: integer, format: int64}
+        candidateHash: {type: string}
+        requestedVersion: {type: string, pattern: '^\d+\.\d+\.\d+$'}
+        comment: {type: string, minLength: 1, maxLength: 2000}
+    PublicationRecord:
+      type: object
+      required: [id, ontologyId, status, requestedVersion]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        ontologyId: {$ref: '#/components/schemas/Id'}
+        status: {enum: [IN_REVIEW, APPROVED, REJECTED, PUBLISHED, FAILED]}
+        requestedVersion: {type: string}
+        publishedVersionId:
+          anyOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+    SemanticQuery:
+      type: object
+      required: [schemaVersion, ontology, metrics, timeRange]
+      properties:
+        schemaVersion: {type: string, const: '1.0'}
+        ontology:
+          type: object
+          required: [code, version]
+          properties:
+            code: {type: string}
+            version: {type: string}
+        metrics:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            type: object
+            required: [code]
+            properties:
+              code: {type: string}
+        dimensions:
+          type: array
+          maxItems: 10
+          items: {type: object}
+        timeRange: {type: object}
+        filters: {type: array, maxItems: 50, items: {type: object}}
+        comparisons: {type: array, maxItems: 5, items: {type: object}}
+        currency: {type: object}
+        orderBy: {type: array, maxItems: 10, items: {type: object}}
+        limit: {type: integer, minimum: 1, maximum: 1000, default: 100}
+        resultMode: {enum: [AGGREGATED, DETAIL], default: AGGREGATED}
+    QueryPlan:
+      type: object
+      required: [planId, ontologyVersionId, sensitivity, requiresConfirmation, expiresAt]
+      properties:
+        planId: {$ref: '#/components/schemas/Id'}
+        ontologyVersionId: {$ref: '#/components/schemas/Id'}
+        sensitivity: {enum: [PUBLIC, INTERNAL, CONFIDENTIAL, RESTRICTED]}
+        requiresConfirmation: {type: boolean}
+        estimatedCost: {type: object}
+        explanation: {type: object}
+        expiresAt: {type: string, format: date-time}
+    QueryExecutionResult:
+      type: object
+      required: [status]
+      properties:
+        status: {enum: [COMPLETED, ACCEPTED, PARTIAL]}
+        taskId:
+          anyOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+        dataAsOf: {type: [string, 'null'], format: date-time}
+        columns: {type: array, items: {type: object}}
+        rows: {type: array, items: {type: object}}
+        totals: {type: object}
+        evidence: {type: array, items: {type: object}}
+    QaSession:
+      type: object
+      required: [id, ontologyCode, ontologyVersion, createdAt]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        ontologyCode: {type: string}
+        ontologyVersion: {type: string}
+        createdAt: {type: string, format: date-time}
+    QaMessageRequest:
+      type: object
+      required: [message]
+      properties:
+        message: {type: string, minLength: 1, maxLength: 4000}
+        clarificationResponse: {type: object}
+        baseQueryId:
+          anyOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+    QaMessageResponse:
+      type: object
+      required: [status]
+      properties:
+        status: {enum: [NEEDS_CLARIFICATION, NEEDS_CONFIRMATION, COMPLETED, ACCEPTED, FAILED]}
+        clarification: {type: [object, 'null']}
+        answer: {type: [object, 'null']}
+        query: {type: [object, 'null']}
+        result: {type: [object, 'null']}
+        visualizations: {type: array, items: {type: object}}
+        evidence: {type: array, items: {type: object}}
+        nextActions: {type: array, items: {type: object}}
+    CreateAnalysisTaskRequest:
+      type: object
+      required: [toolCode, ontologyVersion, input]
+      properties:
+        toolCode:
+          enum:
+            - variance_bridge
+            - dimension_contribution
+            - forecast_baseline
+            - forecast_backtest
+            - scenario_simulation
+            - recommendation_rules
+        toolVersion: {type: string, description: Omit to use the active approved version.}
+        ontologyVersion: {type: string}
+        input: {type: object}
+    AnalysisTask:
+      type: object
+      required: [id, toolCode, toolVersion, status, progressPercent, createdAt]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        toolCode: {type: string}
+        toolVersion: {type: string}
+        status: {enum: [QUEUED, RUNNING, COMPLETED, FAILED, CANCELLED, TIMED_OUT]}
+        progressPercent: {type: number, minimum: 0, maximum: 100}
+        createdAt: {type: string, format: date-time}
+        result: {type: [object, 'null']}
+        error: {type: [object, 'null']}
+    Problem:
+      type: object
+      required: [type, title, status, code, traceId]
+      properties:
+        type: {type: string, format: uri-reference}
+        title: {type: string}
+        status: {type: integer}
+        detail: {type: string}
+        instance: {type: string, format: uri-reference}
+        code: {type: string}
+        traceId: {type: string}
+        errors: {type: array, items: {type: object}}
+    SemanticProblem:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          properties:
+            clarification: {type: object}

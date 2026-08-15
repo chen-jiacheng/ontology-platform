@@ -1,0 +1,338 @@
+{
+  "schemaVersion": "1.0",
+  "template": {
+    "code": "payment_profit_analysis",
+    "name": "支付公司财务本体",
+    "domainCode": "payment_finance",
+    "description": "面向支付公司财务部和管理层的交易规模、净收入、客户激励、网络与风险成本、经营利润和预算预测本体。",
+    "version": "2.0.0"
+  },
+  "objects": [
+    {
+      "key": "business_line",
+      "code": "business_line",
+      "name": "业务线",
+      "kind": "DIMENSION",
+      "idProperty": "business_line_id",
+      "displayProperty": "business_line_name",
+      "properties": [
+        {"code": "business_line_id", "name": "业务线ID", "dataType": "STRING", "nullable": false, "unique": true},
+        {"code": "business_line_code", "name": "业务线编码", "dataType": "STRING", "nullable": false},
+        {"code": "business_line_name", "name": "业务线名称", "dataType": "STRING", "nullable": false},
+        {"code": "owner_org_id", "name": "负责组织ID", "dataType": "STRING", "nullable": false}
+      ]
+    },
+    {
+      "key": "product",
+      "code": "payment_product",
+      "name": "支付产品",
+      "kind": "DIMENSION",
+      "idProperty": "product_id",
+      "displayProperty": "product_name",
+      "properties": [
+        {"code": "product_id", "name": "产品ID", "dataType": "STRING", "nullable": false, "unique": true},
+        {"code": "product_code", "name": "产品编码", "dataType": "STRING", "nullable": false},
+        {"code": "product_name", "name": "产品名称", "dataType": "STRING", "nullable": false},
+        {"code": "payment_scene", "name": "支付场景", "dataType": "STRING", "nullable": true}
+      ]
+    },
+    {
+      "key": "merchant",
+      "code": "merchant",
+      "name": "商户",
+      "kind": "DIMENSION",
+      "idProperty": "merchant_id",
+      "displayProperty": "merchant_name",
+      "securityLevel": "CONFIDENTIAL",
+      "properties": [
+        {"code": "merchant_id", "name": "商户ID", "dataType": "STRING", "nullable": false, "unique": true, "securityLevel": "CONFIDENTIAL"},
+        {"code": "merchant_name", "name": "商户名称", "dataType": "STRING", "nullable": false, "securityLevel": "CONFIDENTIAL"},
+        {"code": "merchant_industry", "name": "商户行业", "dataType": "STRING", "nullable": true},
+        {"code": "merchant_status", "name": "商户状态", "dataType": "STRING", "nullable": false},
+        {"code": "country_code", "name": "国家或地区编码", "dataType": "STRING", "nullable": true}
+      ]
+    },
+    {
+      "key": "channel",
+      "code": "payment_channel",
+      "name": "支付渠道",
+      "kind": "DIMENSION",
+      "idProperty": "channel_id",
+      "displayProperty": "channel_name",
+      "properties": [
+        {"code": "channel_id", "name": "渠道ID", "dataType": "STRING", "nullable": false, "unique": true},
+        {"code": "channel_code", "name": "渠道编码", "dataType": "STRING", "nullable": false},
+        {"code": "channel_name", "name": "渠道名称", "dataType": "STRING", "nullable": false},
+        {"code": "channel_type", "name": "渠道类型", "dataType": "STRING", "nullable": true}
+      ]
+    },
+    {
+      "key": "region",
+      "code": "region",
+      "name": "地区",
+      "kind": "DIMENSION",
+      "idProperty": "region_code",
+      "displayProperty": "region_name",
+      "properties": [
+        {"code": "region_code", "name": "地区编码", "dataType": "STRING", "nullable": false, "unique": true},
+        {"code": "region_name", "name": "地区名称", "dataType": "STRING", "nullable": false},
+        {"code": "region_level", "name": "地区层级", "dataType": "STRING", "nullable": false}
+      ]
+    },
+    {
+      "key": "currency",
+      "code": "currency",
+      "name": "币种",
+      "kind": "DIMENSION",
+      "idProperty": "currency_code",
+      "displayProperty": "currency_code",
+      "properties": [
+        {"code": "currency_code", "name": "币种编码", "dataType": "STRING", "nullable": false, "unique": true},
+        {"code": "currency_name", "name": "币种名称", "dataType": "STRING", "nullable": false}
+      ]
+    },
+    {
+      "key": "payment_daily",
+      "code": "payment_daily_fact",
+      "name": "支付财务月度经营事实",
+      "kind": "FACT",
+      "properties": [
+        {"code": "financial_period", "name": "财务期间", "dataType": "STRING", "nullable": false},
+        {"code": "transaction_amount", "name": "交易金额", "dataType": "DECIMAL", "nullable": false},
+        {"code": "transaction_count", "name": "交易笔数", "dataType": "INTEGER", "nullable": false},
+        {"code": "successful_count", "name": "成功笔数", "dataType": "INTEGER", "nullable": false},
+        {"code": "service_fee_revenue", "name": "服务费收入", "dataType": "DECIMAL", "nullable": false},
+        {"code": "data_processing_revenue", "name": "数据处理收入", "dataType": "DECIMAL", "nullable": false},
+        {"code": "cross_border_revenue", "name": "跨境收入", "dataType": "DECIMAL", "nullable": false},
+        {"code": "value_added_revenue", "name": "增值服务收入", "dataType": "DECIMAL", "nullable": false},
+        {"code": "client_incentive", "name": "客户激励", "dataType": "DECIMAL", "nullable": false},
+        {"code": "payment_income", "name": "净收入", "dataType": "DECIMAL", "nullable": false},
+        {"code": "channel_cost", "name": "通道成本", "dataType": "DECIMAL", "nullable": false},
+        {"code": "network_cost", "name": "网络成本", "dataType": "DECIMAL", "nullable": false},
+        {"code": "fraud_loss", "name": "欺诈损失", "dataType": "DECIMAL", "nullable": false},
+        {"code": "credit_loss", "name": "信用损失", "dataType": "DECIMAL", "nullable": false},
+        {"code": "operations_expense", "name": "运营费用", "dataType": "DECIMAL", "nullable": false},
+        {"code": "original_currency", "name": "原币币种", "dataType": "STRING", "nullable": false},
+        {"code": "reporting_currency", "name": "报告币种", "dataType": "STRING", "nullable": false}
+      ]
+    },
+    {
+      "key": "monthly_budget",
+      "code": "monthly_budget_fact",
+      "name": "月度预算",
+      "kind": "FACT",
+      "properties": [
+        {"code": "financial_period", "name": "财务期间", "dataType": "STRING", "nullable": false},
+        {"code": "budget_version", "name": "预算版本", "dataType": "STRING", "nullable": false},
+        {"code": "budget_income", "name": "预算收入", "dataType": "DECIMAL", "nullable": false},
+        {"code": "budget_channel_cost", "name": "预算渠道成本", "dataType": "DECIMAL", "nullable": false},
+        {"code": "budget_gross_profit", "name": "预算毛利", "dataType": "DECIMAL", "nullable": false}
+      ]
+    }
+  ],
+  "relations": [
+    {"code": "business_line_owns_product", "name": "业务线负责产品", "source": "business_line", "target": "product", "sourceCardinality": "ONE", "targetCardinality": "MANY"},
+    {"code": "merchant_uses_product", "name": "商户使用产品", "source": "merchant", "target": "product", "sourceCardinality": "MANY", "targetCardinality": "MANY"},
+    {"code": "product_routes_channel", "name": "产品路由到渠道", "source": "product", "target": "channel", "sourceCardinality": "MANY", "targetCardinality": "MANY"},
+    {"code": "payment_fact_business_line", "name": "支付汇总归属业务线", "source": "payment_daily", "target": "business_line", "sourceCardinality": "MANY", "targetCardinality": "ONE"},
+    {"code": "payment_fact_product", "name": "支付汇总归属产品", "source": "payment_daily", "target": "product", "sourceCardinality": "MANY", "targetCardinality": "ONE"},
+    {"code": "payment_fact_merchant", "name": "支付汇总归属商户", "source": "payment_daily", "target": "merchant", "sourceCardinality": "MANY", "targetCardinality": "ONE"},
+    {"code": "payment_fact_channel", "name": "支付汇总归属渠道", "source": "payment_daily", "target": "channel", "sourceCardinality": "MANY", "targetCardinality": "ONE"},
+    {"code": "payment_fact_region", "name": "支付汇总归属地区", "source": "payment_daily", "target": "region", "sourceCardinality": "MANY", "targetCardinality": "ONE"},
+    {"code": "budget_business_line", "name": "预算归属业务线", "source": "monthly_budget", "target": "business_line", "sourceCardinality": "MANY", "targetCardinality": "ONE"},
+    {"code": "budget_product", "name": "预算归属产品", "source": "monthly_budget", "target": "product", "sourceCardinality": "MANY", "targetCardinality": "ONE"}
+  ],
+  "metrics": [
+    {
+      "code": "transaction_amount",
+      "name": "交易金额",
+      "metricType": "BASE",
+      "factObject": "payment_daily",
+      "aggregationType": "SUM",
+      "expression": {"op": "PROPERTY", "ref": "payment_daily.transaction_amount"},
+      "timeGrain": "DAY",
+      "currencyPolicy": {"mode": "REPORTING_CURRENCY", "required": true},
+      "dimensions": ["business_line", "product", "merchant", "channel", "region", "currency"]
+    },
+    {
+      "code": "transaction_count",
+      "name": "交易笔数",
+      "metricType": "BASE",
+      "factObject": "payment_daily",
+      "aggregationType": "SUM",
+      "expression": {"op": "PROPERTY", "ref": "payment_daily.transaction_count"},
+      "timeGrain": "DAY",
+      "dimensions": ["business_line", "product", "merchant", "channel", "region"]
+    },
+    {
+      "code": "success_rate",
+      "name": "支付成功率",
+      "metricType": "DERIVED",
+      "factObject": "payment_daily",
+      "aggregationType": "RATIO",
+      "expression": {
+        "op": "SAFE_DIVIDE",
+        "args": [
+          {"op": "SUM", "ref": "payment_daily.successful_count"},
+          {"op": "SUM", "ref": "payment_daily.transaction_count"}
+        ]
+      },
+      "timeGrain": "DAY",
+      "dimensions": ["business_line", "product", "merchant", "channel", "region"]
+    },
+    {
+      "code": "payment_income",
+      "name": "净收入",
+      "metricType": "BASE",
+      "factObject": "payment_daily",
+      "aggregationType": "SUM",
+      "expression": {"op": "PROPERTY", "ref": "payment_daily.payment_income"},
+      "timeGrain": "DAY",
+      "currencyPolicy": {"mode": "REPORTING_CURRENCY", "required": true},
+      "dimensions": ["business_line", "product", "merchant", "channel", "region", "currency"]
+    },
+    {
+      "code": "channel_cost",
+      "name": "总成本",
+      "metricType": "BASE",
+      "factObject": "payment_daily",
+      "aggregationType": "SUM",
+      "expression": {"op": "PROPERTY", "ref": "payment_daily.channel_cost"},
+      "timeGrain": "DAY",
+      "currencyPolicy": {"mode": "REPORTING_CURRENCY", "required": true},
+      "dimensions": ["business_line", "product", "merchant", "channel", "region", "currency"]
+    },
+    {
+      "code": "service_fee_revenue",
+      "name": "服务费收入",
+      "metricType": "BASE",
+      "factObject": "payment_daily",
+      "aggregationType": "SUM",
+      "expression": {"op": "PROPERTY", "ref": "payment_daily.service_fee_revenue"},
+      "timeGrain": "MONTH",
+      "dimensions": ["business_line", "product", "merchant", "channel"]
+    },
+    {
+      "code": "data_processing_revenue",
+      "name": "数据处理收入",
+      "metricType": "BASE",
+      "factObject": "payment_daily",
+      "aggregationType": "SUM",
+      "expression": {"op": "PROPERTY", "ref": "payment_daily.data_processing_revenue"},
+      "timeGrain": "MONTH",
+      "dimensions": ["business_line", "product", "merchant", "channel"]
+    },
+    {
+      "code": "cross_border_revenue",
+      "name": "跨境收入",
+      "metricType": "BASE",
+      "factObject": "payment_daily",
+      "aggregationType": "SUM",
+      "expression": {"op": "PROPERTY", "ref": "payment_daily.cross_border_revenue"},
+      "timeGrain": "MONTH",
+      "dimensions": ["business_line", "product", "merchant", "channel"]
+    },
+    {
+      "code": "value_added_revenue",
+      "name": "增值服务收入",
+      "metricType": "BASE",
+      "factObject": "payment_daily",
+      "aggregationType": "SUM",
+      "expression": {"op": "PROPERTY", "ref": "payment_daily.value_added_revenue"},
+      "timeGrain": "MONTH",
+      "dimensions": ["business_line", "product", "merchant", "channel"]
+    },
+    {
+      "code": "client_incentive",
+      "name": "客户激励",
+      "metricType": "BASE",
+      "factObject": "payment_daily",
+      "aggregationType": "SUM",
+      "expression": {"op": "PROPERTY", "ref": "payment_daily.client_incentive"},
+      "timeGrain": "MONTH",
+      "dimensions": ["business_line", "product", "merchant", "channel"]
+    },
+    {
+      "code": "network_cost",
+      "name": "网络成本",
+      "metricType": "BASE",
+      "factObject": "payment_daily",
+      "aggregationType": "SUM",
+      "expression": {"op": "PROPERTY", "ref": "payment_daily.network_cost"},
+      "timeGrain": "MONTH",
+      "dimensions": ["business_line", "product", "merchant", "channel"]
+    },
+    {
+      "code": "risk_loss",
+      "name": "风险损失",
+      "metricType": "DERIVED",
+      "factObject": "payment_daily",
+      "aggregationType": "CUSTOM",
+      "expression": {"op": "ADD", "args": [{"op": "SUM", "ref": "payment_daily.fraud_loss"}, {"op": "SUM", "ref": "payment_daily.credit_loss"}]},
+      "timeGrain": "MONTH",
+      "dimensions": ["business_line", "product", "merchant", "channel"]
+    },
+    {
+      "code": "operations_expense",
+      "name": "运营费用",
+      "metricType": "BASE",
+      "factObject": "payment_daily",
+      "aggregationType": "SUM",
+      "expression": {"op": "PROPERTY", "ref": "payment_daily.operations_expense"},
+      "timeGrain": "MONTH",
+      "dimensions": ["business_line", "product", "merchant", "channel"]
+    },
+    {
+      "code": "gross_profit",
+      "name": "经营利润",
+      "metricType": "DERIVED",
+      "factObject": "payment_daily",
+      "aggregationType": "CUSTOM",
+      "expression": {
+        "op": "SUBTRACT",
+        "args": [
+          {"op": "METRIC", "ref": "payment_income"},
+          {"op": "METRIC", "ref": "channel_cost"}
+        ]
+      },
+      "timeGrain": "DAY",
+      "currencyPolicy": {"mode": "REPORTING_CURRENCY", "required": true},
+      "dimensions": ["business_line", "product", "merchant", "channel", "region", "currency"]
+    },
+    {
+      "code": "gross_margin",
+      "name": "经营利润率",
+      "metricType": "DERIVED",
+      "factObject": "payment_daily",
+      "aggregationType": "RATIO",
+      "expression": {
+        "op": "SAFE_DIVIDE",
+        "args": [
+          {"op": "METRIC", "ref": "gross_profit"},
+          {"op": "METRIC", "ref": "payment_income"}
+        ]
+      },
+      "timeGrain": "DAY",
+      "dimensions": ["business_line", "product", "merchant", "channel", "region"]
+    }
+  ],
+  "terms": [
+    {"element": "transaction_amount", "type": "SYNONYM", "values": ["支付金额", "交易额", "TPV"]},
+    {"element": "payment_income", "type": "SYNONYM", "values": ["收入", "支付收入", "手续费收入"]},
+    {"element": "channel_cost", "type": "SYNONYM", "values": ["通道成本", "渠道费用"]},
+    {"element": "gross_profit", "type": "SYNONYM", "values": ["利润", "支付毛利"]},
+    {"element": "gross_margin", "type": "SYNONYM", "values": ["利润率", "毛利率"]}
+  ],
+  "mappingPlaceholders": {
+    "requiredObjects": ["business_line", "product", "merchant", "channel", "payment_daily", "monthly_budget"],
+    "requiredFacts": [
+      {"object": "payment_daily", "requiredGrain": ["business_date", "business_line", "product", "merchant", "channel", "currency"]},
+      {"object": "monthly_budget", "requiredGrain": ["financial_period", "budget_version", "business_line", "product"]}
+    ],
+    "crossSourceOnlineJoinAllowed": false
+  },
+  "canvas": {
+    "layout": "LEFT_TO_RIGHT",
+    "groups": ["组织与业务", "支付事实", "预算", "公共维度"]
+  }
+}

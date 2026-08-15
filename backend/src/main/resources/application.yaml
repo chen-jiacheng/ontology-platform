@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: ontology-platform
+  profiles:
+    default: local
+  datasource:
+    url: ${ONTOLOGY_DB_URL:jdbc:mysql://localhost:3306/ontology_platform?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC}
+    username: ${ONTOLOGY_DB_USERNAME:ontology_app}
+    password: ${ONTOLOGY_DB_PASSWORD:}
+  flyway:
+    enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+server:
+  port: ${PORT:8080}

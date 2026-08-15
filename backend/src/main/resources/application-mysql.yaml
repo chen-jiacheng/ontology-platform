@@ -1,0 +1,26 @@
+spring:
+  datasource:
+    url: ${ONTOLOGY_DB_URL}
+    username: ${ONTOLOGY_DB_USERNAME}
+    password: ${ONTOLOGY_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 1
+      connection-timeout: 10000
+      validation-timeout: 3000
+      read-only: false
+  flyway:
+    enabled: true
+    validate-on-migrate: true
+    clean-disabled: true
+
+ontology:
+  connection-encryption-key: ${ONTOLOGY_CONNECTION_ENCRYPTION_KEY:}
+  analytics-table: ${ONTOLOGY_ANALYTICS_TABLE:demo_payment_monthly}
+  analytics-ontology-code: ${ONTOLOGY_ANALYTICS_ONTOLOGY_CODE:payment_company_finance}
+  analytics-ontology-version: ${ONTOLOGY_ANALYTICS_ONTOLOGY_VERSION:2.0.0}
+  llm:
+    base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+    api-key: ${DEEPSEEK_API_KEY:}
+    fast-model: ${DEEPSEEK_FAST_MODEL:deepseek-v4-flash}
+    pro-model: ${DEEPSEEK_PRO_MODEL:deepseek-v4-pro}
