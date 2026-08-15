@@ -1,0 +1,12 @@
+$env:ONTOLOGY_DB_HOST = '127.0.0.1'
+$env:ONTOLOGY_DB_PORT = '3306'
+$env:ONTOLOGY_DB_NAME = 'ontology_project_db'
+$env:ONTOLOGY_DB_USERNAME = 'ontology_app'
+$env:ONTOLOGY_DB_PASSWORD = 'change-me'
+$env:ONTOLOGY_DB_URL = "jdbc:mysql://$($env:ONTOLOGY_DB_HOST):$($env:ONTOLOGY_DB_PORT)/$($env:ONTOLOGY_DB_NAME)?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true"
+$env:PORT = '18080'
+$env:ONTOLOGY_CONNECTION_ENCRYPTION_KEY = 'replace-with-a-strong-secret'
+$env:DEEPSEEK_BASE_URL = 'https://api.deepseek.com'
+$env:DEEPSEEK_API_KEY = ''
+$env:DEEPSEEK_FAST_MODEL = 'deepseek-v4-flash'
+$env:DEEPSEEK_PRO_MODEL = 'deepseek-v4-pro'
