@@ -53,6 +53,7 @@ async function submit() {
           <el-select v-model="form.templateCode" placeholder="不使用模板（空白本体）" clearable style="width: 100%">
             <el-option label="空白本体（不使用模板）" value="" />
             <el-option label="支付收入与利润分析" value="payment_profit_analysis" />
+            <el-option label="营销增长本体" value="marketing_campaign" />
           </el-select>
         </el-form-item>
         <div class="form-grid">

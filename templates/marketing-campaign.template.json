@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0",
+  "template": {
+    "code": "marketing_campaign",
+    "name": "营销增长本体",
+    "domainCode": "marketing",
+    "description": "面向营销团队的活动、渠道、客群、触达、优惠和转化分析本体。",
+    "version": "1.0.0"
+  },
+  "objects": [
+    {"key":"campaign","code":"campaign","name":"营销活动","kind":"ENTITY","idProperty":"campaign_id","displayProperty":"campaign_name","properties":[{"code":"campaign_id","name":"活动ID","dataType":"STRING","nullable":false,"unique":true},{"code":"campaign_name","name":"活动名称","dataType":"STRING","nullable":false},{"code":"campaign_type","name":"活动类型","dataType":"STRING","nullable":false},{"code":"start_date","name":"开始日期","dataType":"DATE","nullable":false},{"code":"end_date","name":"结束日期","dataType":"DATE","nullable":true},{"code":"budget_amount","name":"活动预算","dataType":"DECIMAL","nullable":true},{"code":"status","name":"活动状态","dataType":"STRING","nullable":false}]},
+    {"key":"audience_segment","code":"audience_segment","name":"用户分群","kind":"ENTITY","idProperty":"segment_id","displayProperty":"segment_name","properties":[{"code":"segment_id","name":"分群ID","dataType":"STRING","nullable":false,"unique":true},{"code":"segment_name","name":"分群名称","dataType":"STRING","nullable":false},{"code":"segment_type","name":"分群类型","dataType":"STRING","nullable":false},{"code":"member_count","name":"成员数","dataType":"INTEGER","nullable":true},{"code":"rule_description","name":"分群规则说明","dataType":"STRING","nullable":true}]},
+    {"key":"marketing_channel","code":"marketing_channel","name":"营销渠道","kind":"ENTITY","idProperty":"channel_id","displayProperty":"channel_name","properties":[{"code":"channel_id","name":"渠道ID","dataType":"STRING","nullable":false,"unique":true},{"code":"channel_name","name":"渠道名称","dataType":"STRING","nullable":false},{"code":"channel_type","name":"渠道类型","dataType":"STRING","nullable":false},{"code":"owner_department","name":"负责部门","dataType":"STRING","nullable":true}]},
+    {"key":"promotion","code":"promotion","name":"优惠权益","kind":"ENTITY","idProperty":"promotion_id","displayProperty":"promotion_name","properties":[{"code":"promotion_id","name":"权益ID","dataType":"STRING","nullable":false,"unique":true},{"code":"promotion_name","name":"权益名称","dataType":"STRING","nullable":false},{"code":"promotion_type","name":"权益类型","dataType":"STRING","nullable":false},{"code":"face_value","name":"面额","dataType":"DECIMAL","nullable":true},{"code":"cost_amount","name":"实际成本","dataType":"DECIMAL","nullable":true}]},
+    {"key":"touch_event","code":"touch_event","name":"营销触达","kind":"FACT","properties":[{"code":"touch_event_id","name":"触达事件ID","dataType":"STRING","nullable":false,"unique":true},{"code":"touch_time","name":"触达时间","dataType":"DATETIME","nullable":false},{"code":"touch_type","name":"触达方式","dataType":"STRING","nullable":false},{"code":"delivered_count","name":"送达人数","dataType":"INTEGER","nullable":false},{"code":"opened_count","name":"打开人数","dataType":"INTEGER","nullable":false},{"code":"clicked_count","name":"点击人数","dataType":"INTEGER","nullable":false}]},
+    {"key":"conversion_event","code":"conversion_event","name":"营销转化事实","kind":"FACT","properties":[{"code":"conversion_id","name":"转化ID","dataType":"STRING","nullable":false,"unique":true},{"code":"conversion_time","name":"转化时间","dataType":"DATETIME","nullable":false},{"code":"conversion_type","name":"转化类型","dataType":"STRING","nullable":false},{"code":"conversion_count","name":"转化次数","dataType":"INTEGER","nullable":false},{"code":"conversion_amount","name":"转化金额","dataType":"DECIMAL","nullable":true},{"code":"marketing_cost","name":"营销成本","dataType":"DECIMAL","nullable":true}]}
+  ],
+  "relations": [
+    {"code":"campaign_targets_segment","name":"活动触达分群","source":"campaign","target":"audience_segment","sourceCardinality":"ONE","targetCardinality":"MANY","direction":"DIRECTED","required":false},
+    {"code":"campaign_uses_channel","name":"活动使用渠道","source":"campaign","target":"marketing_channel","sourceCardinality":"MANY","targetCardinality":"MANY","direction":"DIRECTED","required":false},
+    {"code":"campaign_offers_promotion","name":"活动配置权益","source":"campaign","target":"promotion","sourceCardinality":"MANY","targetCardinality":"MANY","direction":"DIRECTED","required":false},
+    {"code":"campaign_generates_touch","name":"活动产生触达","source":"campaign","target":"touch_event","sourceCardinality":"ONE","targetCardinality":"MANY","direction":"DIRECTED","required":false},
+    {"code":"touch_converts","name":"触达带来转化","source":"touch_event","target":"conversion_event","sourceCardinality":"ONE","targetCardinality":"MANY","direction":"DIRECTED","required":false},
+    {"code":"campaign_generates_conversion","name":"活动产生转化","source":"campaign","target":"conversion_event","sourceCardinality":"ONE","targetCardinality":"MANY","direction":"DIRECTED","required":false}
+  ],
+  "metrics": [
+    {"code":"audience_reach","name":"触达人数","metricType":"BASE","aggregationType":"SUM","factObject":"touch_event","expression":{"op":"PROPERTY","ref":"touch_event.delivered_count"},"timeGrain":"DAY"},
+    {"code":"open_rate","name":"打开率","metricType":"DERIVED","aggregationType":"RATIO","factObject":"touch_event","expression":{"op":"DIVIDE","left":{"op":"SUM","ref":"touch_event.opened_count"},"right":{"op":"SUM","ref":"touch_event.delivered_count"}},"timeGrain":"DAY"},
+    {"code":"click_rate","name":"点击率","metricType":"DERIVED","aggregationType":"RATIO","factObject":"touch_event","expression":{"op":"DIVIDE","left":{"op":"SUM","ref":"touch_event.clicked_count"},"right":{"op":"SUM","ref":"touch_event.delivered_count"}},"timeGrain":"DAY"},
+    {"code":"conversion_count","name":"转化次数","metricType":"BASE","aggregationType":"SUM","factObject":"conversion_event","expression":{"op":"PROPERTY","ref":"conversion_event.conversion_count"},"timeGrain":"DAY"},
+    {"code":"conversion_rate","name":"转化率","metricType":"DERIVED","aggregationType":"RATIO","factObject":"conversion_event","expression":{"op":"DIVIDE","left":{"op":"SUM","ref":"conversion_event.conversion_count"},"right":{"op":"SUM","ref":"touch_event.delivered_count"}},"timeGrain":"DAY"},
+    {"code":"marketing_roi","name":"营销投入产出比","metricType":"DERIVED","aggregationType":"RATIO","factObject":"conversion_event","expression":{"op":"DIVIDE","left":{"op":"SUM","ref":"conversion_event.conversion_amount"},"right":{"op":"SUM","ref":"conversion_event.marketing_cost"}},"timeGrain":"MONTH"}
+  ],
+  "terms": [],
+  "canvas": {"layoutVersion": 1, "positions": {"campaign":{"x":80,"y":260},"audience_segment":{"x":520,"y":80},"marketing_channel":{"x":520,"y":260},"promotion":{"x":520,"y":440},"touch_event":{"x":980,"y":160},"conversion_event":{"x":980,"y":380}}}
+}

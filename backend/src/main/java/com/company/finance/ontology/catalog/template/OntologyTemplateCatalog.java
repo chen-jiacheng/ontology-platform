@@ -27,10 +27,11 @@ public class OntologyTemplateCatalog {
             root.set("canvas", JsonNodeFactory.instance.objectNode());
             return root;
         }
-        if (!"payment_profit_analysis".equals(templateCode)) {
+        if (!"payment_profit_analysis".equals(templateCode) && !"marketing_campaign".equals(templateCode)) {
             throw new NotFoundException("ONTOLOGY_TEMPLATE_NOT_FOUND", "本体模板不存在");
         }
-        var resource = new ClassPathResource("templates/payment-profit-analysis.template.json");
+        var resource = new ClassPathResource("templates/" + ("marketing_campaign".equals(templateCode)
+                ? "marketing-campaign.template.json" : "payment-profit-analysis.template.json"));
         try (var input = resource.getInputStream()) {
             return objectMapper.readTree(input);
         } catch (IOException ex) {
