@@ -14,6 +14,8 @@
 
 ## 目录
 
+完整的从零部署、数据库初始化、启动和验证说明见 [GUIDE.md](GUIDE.md)。
+
 - `frontend/`：Vue 3 Web 应用。
 - `backend/`：Java 21 / Spring Boot 模块化单体。
 - `db/migration/`：Flyway MySQL 迁移。
